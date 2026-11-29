@@ -322,7 +322,7 @@ El SHA final común se entrega en Classroom tras el último commit. No inserten 
 ## Semana 13 — Integrante 1
 
 - Integrante 1: Eduardo Lezama Zárate.
-- Commit SHA: Pendiente de incorporación manual.
+- Commit SHA: 8390d52e92b4377bb6f0f9b8d60f31e8ff08e51b
 - Aportaciones realizadas: Fortalecí la confirmación del guardado local y añadí pruebas E2E deterministas para el flujo crítico de inspecciones.
 - Archivos modificados: `src/components/offline-inspection-workflow.tsx`, `tests/e2e/critical-flow.spec.ts`, `docs/release-manifest.json`, `docs/acceptance.md` y esta sección de `evidence/individual.md`.
 - Decisión técnica y justificación: La interfaz solo actualiza la lista después de que `writeSecureInspections` confirme una escritura exitosa y completa; así no presenta como guardado un registro rechazado por cuota o por el límite local. Separé la nueva suite E2E de las pruebas de desconexión existentes para no asumir el alcance del Integrante 2.
