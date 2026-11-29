@@ -43,8 +43,19 @@ export default function OfflineInspectionWorkflow() {
   }, []);
 
   const saveRecords = (nextRecords: LocalInspection[]) => {
+    const result = writeSecureInspections(nextRecords);
+    if (!result.success) {
+      setSecurityError(result.error ?? 'No fue posible guardar los registros locales.');
+      return false;
+    }
+    if (result.count !== nextRecords.length) {
+      setSecurityError('Se alcanzó el máximo de inspecciones locales permitido.');
+      return false;
+    }
+
+    setSecurityError('');
     setRecords(nextRecords);
-    writeSecureInspections(nextRecords);
+    return true;
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -72,7 +83,7 @@ export default function OfflineInspectionWorkflow() {
     }
 
     const record: LocalInspection = validation.sanitized;
-    saveRecords([...records, record]);
+    if (!saveRecords([...records, record])) return;
     setTitle('');
     setMessage(
       record.syncStatus === 'pending'
@@ -91,7 +102,10 @@ export default function OfflineInspectionWorkflow() {
     const nextRecords = records.map((record) =>
       record.syncStatus === 'pending' ? { ...record, syncStatus: 'synced' as const } : record
     );
-    saveRecords(nextRecords);
+    if (!saveRecords(nextRecords)) {
+      setMessage('No fue posible actualizar los registros locales.');
+      return;
+    }
     setMessage(
       pending.length === 0
         ? 'No hay inspecciones pendientes de sincronización.'
@@ -121,7 +135,11 @@ export default function OfflineInspectionWorkflow() {
   };
 
   const handlePurge = () => {
-    purgeLocalInspections();
+    if (!purgeLocalInspections()) {
+      setSecurityError('No fue posible eliminar los registros locales.');
+      return;
+    }
+    setSecurityError('');
     setRecords([]);
     setMessage('Registros locales eliminados conforme al derecho de supresión (LGPDPPSO).');
   };

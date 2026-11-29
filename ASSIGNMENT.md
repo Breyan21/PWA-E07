@@ -1,4 +1,4 @@
-# Actividad 9: Modelo de amenazas y privacidad aplicada
+# Actividad 13: Release candidata integrada y defensa técnica
 
 ## Scenario
 
@@ -6,50 +6,50 @@ La Universidad Tecnológica de Tehuacán necesita una PWA para registrar inspecc
 
 ## Objective
 
-Modelar amenazas y aplicar controles de mínimo privilegio, secretos, transporte, almacenamiento, CSP y validación para un sujeto obligado mexicano.
+Operar y defender una release integrada con evidencia de requisitos, calidad, seguridad, actualización, aceptación y respuesta a incidentes.
 
 ## Competencies
 
-**Primaria:** C13. **Acumulativas:** C06, C07.
+**Primaria:** C15. **Acumulativas:** C07, C13, C14, C09.
 
 ## Engineering uplift traceability
 
-**Mínimo oficial:** Capacidad derivada: implementar esquemas de seguridad para privacidad y confidencialidad cumpliendo leyes y regulaciones aplicables.
+**Mínimo oficial:** Capacidades derivadas: integrar componentes, liberar software estable, entregar manuales, arquitectura y plan de desarrollo/pruebas.
 
-**Elevación Engineering Target:** Modelar amenazas y aplicar controles de mínimo privilegio, secretos, transporte, almacenamiento, CSP y validación para un sujeto obligado mexicano.
+**Elevación Engineering Target:** Operar y defender una release integrada con evidencia de requisitos, calidad, seguridad, actualización, aceptación y respuesta a incidentes.
 
-**Evidencia de la elevación:** Identifica activos, amenazas y controles; valida entradas, evita secretos, restringe permisos y documenta datos tratados y finalidades. La solución se juzga por comportamiento, decisiones justificadas, pruebas y reproducibilidad, no solo por una demo.
+**Evidencia de la elevación:** Integra los hitos previos en una release candidata, ejecuta el critical path, simula un incidente y documenta aceptación. La solución se juzga por comportamiento, decisiones justificadas, pruebas y reproducibilidad, no solo por una demo.
 
 ## Prerequisites
 
-Continuar el repositorio personal creado en las semanas anteriores. No descargues un starter nuevo: analiza y endurece la aplicación acumulada.
+Continuar el repositorio personal creado en las semanas anteriores. No descargues un starter nuevo: esta actividad integra y libera el trabajo acumulado.
 
 ## Schedule and one-week submission window
 
-Semana 9 del calendario de 14 semanas; trabajo individual preferente. Inicio en lunes y entrega a más tardar el domingo de esa misma semana. La duración máxima de la actividad es 7 días y no se aceptan extensiones implícitas de calendario.
+Semana 13 del calendario de 14 semanas; trabajo individual preferente. Inicio en lunes y entrega a más tardar el domingo de esa misma semana. La duración máxima de la actividad es 7 días y no se aceptan extensiones implícitas de calendario.
 
 ## Difficulty
 
-Nivel 8/10. La dificultad proviene de integrar restricciones, justificar trade-offs y demostrar fallos y recuperación, manteniendo un alcance entregable en una semana.
+Nivel 9/10. La dificultad proviene de integrar restricciones, justificar trade-offs y demostrar fallos y recuperación, manteniendo un alcance entregable en una semana.
 
 ## Requirements
 
-1. Continuar el mismo repositorio de inspecciones y aplicar el análisis de seguridad y privacidad solicitado.
+1. Continuar el mismo repositorio de inspecciones y entregar la release candidata integrada.
 2. Entregar los archivos indicados y datos exclusivamente sintéticos.
 3. Explicar decisiones, límites, riesgos y evidencia de prueba.
 4. Ejecutar los comandos de verificación localmente antes de enviar.
 
-**Funcionalidad mínima:** Identifica activos, amenazas y controles; valida entradas, evita secretos, restringe permisos y documenta datos tratados y finalidades.
+**Funcionalidad mínima:** Integra los hitos previos en una release candidata, ejecuta el critical path, simula un incidente y documenta aceptación.
 
-**No funcionales:** Usa datos sintéticos, HTTPS en despliegue, headers/CSP razonables, dependencias auditables y fallback seguro.
+**No funcionales:** La entrega es reproducible, observable, segura, accesible y recuperable; toda afirmación importante tiene evidencia ejecutable o inspeccionable.
 
 ## Deliverables
 
-- `docs/threat-model.md`
-- `docs/privacy-data-inventory.md`
-- `src/lib/security/`
-- `tests/security.spec.ts`
-- `public/robots.txt`
+- `docs/release-manifest.json`
+- `docs/acceptance.md`
+- `docs/incident-drill.md`
+- `docs/runbook.md`
+- `tests/e2e/`
 - `README.md` con ejecución, supuestos y evidencia.
 - Reporte de verificación generado por CI o localmente.
 
@@ -107,7 +107,7 @@ Objetivo de automatización: 90% o más. El workflow instala, compila, ejecuta p
 
 ## Hidden tests
 
-`private-evaluator/w09-security-privacy/check.sh` y su contrato JSON son solo del instructor. Cubren invariantes, regresiones, seguridad, idempotencia, accesibilidad o trazabilidad que no deben poder ajustarse mirando el caso público.
+`private-evaluator/w13-integrated-release/check.sh` y su contrato JSON son solo del instructor. Cubren invariantes, regresiones, seguridad, idempotencia, accesibilidad o trazabilidad que no deben poder ajustarse mirando el caso público.
 
 ## Manual review
 

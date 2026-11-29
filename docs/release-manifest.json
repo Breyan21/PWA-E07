@@ -1,0 +1,106 @@
+{
+  "application": "CheckUp",
+  "candidateVersion": "0.1.0-rc.1",
+  "packageVersion": "0.1.0",
+  "releaseStatus": "candidate_pending_team_acceptance",
+  "scope": "Aportación del Integrante 1: flujo crítico de inspecciones, E2E y aceptación.",
+  "integratedFunctionality": [
+    "Consulta de inspecciones sintéticas en /inspecciones.",
+    "Consulta del detalle sintético en /inspecciones/[id].",
+    "Registro local mediante el formulario con validación de seguridad existente.",
+    "Persistencia de registros aceptados en localStorage y recuperación tras recargar.",
+    "Errores de escritura local mostrados sin confirmar una operación no persistida."
+  ],
+  "runtimeRequirements": {
+    "framework": "Next.js 14.2.35",
+    "nodeValidated": "v22.22.2",
+    "npmValidated": "10.9.7",
+    "browser": "Chromium mediante Playwright; la configuración local usa el canal Chrome y CI usa Chromium administrado por Playwright.",
+    "packageEngineConstraint": "No se declara un rango de Node en package.json."
+  },
+  "commands": {
+    "install": {
+      "command": "npm ci",
+      "verified": false
+    },
+    "development": {
+      "command": "npm run dev",
+      "verified": false
+    },
+    "productionBuild": {
+      "command": "npm run build",
+      "verified": true,
+      "verificationContext": "Ejecutado explícitamente; Next.js compiló, validó tipos y generó las rutas estáticas/dinámicas con código de salida 0."
+    },
+    "criticalFlowE2E": {
+      "command": "npm run test:e2e -- tests/e2e/critical-flow.spec.ts",
+      "verified": true,
+      "result": "4 pruebas aprobadas en Chromium."
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "verified": true,
+      "result": "Código de salida 0."
+    },
+    "changedFilesLint": {
+      "command": "npx eslint src/components/offline-inspection-workflow.tsx tests/e2e/critical-flow.spec.ts",
+      "verified": true,
+      "result": "Código de salida 0."
+    }
+  },
+  "references": {
+    "acceptance": "docs/acceptance.md",
+    "threatModel": "docs/threat-model.md",
+    "privacyInventory": "docs/privacy-data-inventory.md",
+    "criticalFlowTest": "tests/e2e/critical-flow.spec.ts",
+    "existingOfflineFlowTest": "tests/e2e/inspection-flow.spec.ts"
+  },
+  "verifiedResults": [
+    {
+      "check": "Consulta del listado y navegación al detalle",
+      "status": "passed",
+      "evidence": "La prueba E2E confirma la ruta y los datos sintéticos del detalle."
+    },
+    {
+      "check": "Registro válido y persistencia local tras recarga",
+      "status": "passed",
+      "evidence": "La prueba E2E confirma el resultado visible, el registro en localStorage y su recuperación."
+    },
+    {
+      "check": "Rechazo de entradas vacías normalizadas o demasiado cortas",
+      "status": "passed",
+      "evidence": "La prueba E2E confirma el error visible y que no se crea registro."
+    },
+    {
+      "check": "Fallo de escritura local",
+      "status": "passed",
+      "evidence": "La prueba E2E simula fallo de cuota y confirma que no se informa éxito ni se agrega el registro a la interfaz."
+    },
+    {
+      "check": "TypeScript y lint de archivos tocados",
+      "status": "passed",
+      "evidence": "npm run typecheck y ESLint dirigido terminaron con código 0."
+    }
+  ],
+  "limitationsAndRisks": [
+    "Los registros capturados permanecen en localStorage y no se envían a un servidor.",
+    "El indicador de estado sincronizado en línea no constituye confirmación de recepción remota.",
+    "El flujo offline, la sincronización y la recuperación no se aceptan mediante esta aportación.",
+    "La instalación limpia con npm ci no fue ejecutada.",
+    "No se ejecutó la matriz E2E completa ni una verificación integral de CI."
+  ],
+  "teamDependencies": {
+    "integrante2": [
+      "Confirmar persistencia, semántica de sincronización, recuperación y comportamiento offline.",
+      "Completar runbook y ejercicio de incidentes."
+    ],
+    "integrante3": [
+      "Integrar la prueba en la verificación general, revisar regresiones transversales y completar la validación final de CI.",
+      "Actualizar README y reporte general de verificación."
+    ]
+  },
+  "acceptance": {
+    "integrante1Contribution": "verified",
+    "integratedTeamRelease": "pending"
+  }
+}
