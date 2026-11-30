@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-test -e 'docs/threat-model.md' && test -e 'docs/privacy-data-inventory.md' && test -e 'src/lib/security/' && test -e 'tests/security.spec.ts' && test -e 'public/robots.txt'
+test -e 'docs/release-manifest.json' && test -e 'docs/acceptance.md' && test -e 'docs/incident-drill.md' && test -e 'docs/runbook.md' && test -e 'tests/e2e/'
 test -f README.md
 ! rg -n -i '(api[_-]?key|secret|password|token)' --glob '!public-tests/check.sh' .
 echo PUBLIC_OK

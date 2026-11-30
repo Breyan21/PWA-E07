@@ -1,11 +1,12 @@
 'use client';
 
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { releaseCameraStream, requestCameraAccess } from '../lib/device/camera';
 import { requestCurrentPosition } from '../lib/device/geolocation';
 import {
+  MAX_STORED_INSPECTIONS,
   purgeLocalInspections,
-  readSecureInspections,
+  readInspectionStorage,
   StoredRecord,
   validateInspectionSecurity,
   validateInspectionTitle,
@@ -30,8 +31,18 @@ export default function OfflineInspectionWorkflow() {
   const [cameraMessage, setCameraMessage] = useState('Cámara no solicitada.');
   const [showCameraFallback, setShowCameraFallback] = useState(false);
 
+  const loadRecords = useCallback(() => {
+    const result = readInspectionStorage();
+    if (!result.success) {
+      setSecurityError(result.error);
+      return null;
+    }
+    setRecords(result.records);
+    return result.records;
+  }, []);
+
   useEffect(() => {
-    setRecords(readSecureInspections());
+    loadRecords();
     const updateConnection = () => setIsOnline(navigator.onLine);
     updateConnection();
     window.addEventListener('online', updateConnection);
@@ -40,15 +51,25 @@ export default function OfflineInspectionWorkflow() {
       window.removeEventListener('online', updateConnection);
       window.removeEventListener('offline', updateConnection);
     };
-  }, []);
+  }, [loadRecords]);
 
   const saveRecords = (nextRecords: LocalInspection[]) => {
+    if (nextRecords.length > MAX_STORED_INSPECTIONS) {
+      setSecurityError('Se alcanzó el máximo de inspecciones locales permitido.');
+      return false;
+    }
+    const result = writeSecureInspections(nextRecords);
+    if (!result.success) {
+      setSecurityError(result.error ?? 'No fue posible guardar los registros locales.');
+      return false;
+    }
     setRecords(nextRecords);
-    writeSecureInspections(nextRecords);
+    return true;
   };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    setMessage('');
     setSecurityError('');
 
     // Validación y sanitización estricta de seguridad
@@ -71,31 +92,43 @@ export default function OfflineInspectionWorkflow() {
       return;
     }
 
+    const currentRecords = loadRecords();
+    if (!currentRecords) return;
     const record: LocalInspection = validation.sanitized;
-    saveRecords([...records, record]);
+    if (!saveRecords([...currentRecords, record])) return;
     setTitle('');
     setMessage(
       record.syncStatus === 'pending'
         ? 'Inspección guardada localmente y pendiente de sincronización.'
-        : 'Inspección sincronizada correctamente.'
+        : 'Inspección sincronizada correctamente en este navegador.'
     );
   };
 
   const synchronizePending = () => {
-    const pending = records.filter((record) => record.syncStatus === 'pending');
+    setMessage('');
+    setSecurityError('');
     if (!navigator.onLine) {
-      setMessage('La sincronización requiere conexión. La inspección sigue pendiente localmente.');
+      setMessage('La sincronización requiere conexión. Restablece la conexión y vuelve a intentar.');
       return;
     }
 
-    const nextRecords = records.map((record) =>
+    const currentRecords = loadRecords();
+    if (!currentRecords) return;
+    const pendingCount = currentRecords.filter((record) => record.syncStatus === 'pending').length;
+    if (pendingCount === 0) {
+      setMessage('No hay inspecciones pendientes de sincronización.');
+      return;
+    }
+
+    const nextRecords = currentRecords.map((record) =>
       record.syncStatus === 'pending' ? { ...record, syncStatus: 'synced' as const } : record
     );
-    saveRecords(nextRecords);
+    if (!saveRecords(nextRecords)) {
+      setMessage('No fue posible actualizar los registros locales.');
+      return;
+    }
     setMessage(
-      pending.length === 0
-        ? 'No hay inspecciones pendientes de sincronización.'
-        : `Sincronización completada: ${pending.length} inspección${pending.length === 1 ? '' : 'es'} actualizada${pending.length === 1 ? '' : 's'} sin duplicados.`
+      `Sincronización completada: ${pendingCount} ${pendingCount === 1 ? 'inspección actualizada' : 'inspecciones actualizadas'} en este navegador sin duplicados.`
     );
   };
 
@@ -121,7 +154,12 @@ export default function OfflineInspectionWorkflow() {
   };
 
   const handlePurge = () => {
-    purgeLocalInspections();
+    setMessage('');
+    if (!purgeLocalInspections()) {
+      setSecurityError('No fue posible eliminar los registros locales.');
+      return;
+    }
+    setSecurityError('');
     setRecords([]);
     setMessage('Registros locales eliminados conforme al derecho de supresión (LGPDPPSO).');
   };

@@ -25,20 +25,19 @@ function secureJsonReviver(key: string, value: unknown): unknown {
   return value;
 }
 
-/**
- * Lee de forma segura y filtra los registros de inspeccion desde el almacenamiento local.
- */
-export function readSecureInspections(): StoredRecord[] {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return [];
-  }
+/** Distingue un almacenamiento vacío de una lectura que no pudo completarse. */
+export function readInspectionStorage():
+  | { success: true; records: StoredRecord[] }
+  | { success: false; error: string } {
 
   try {
     const raw = window.localStorage.getItem(INSPECTIONS_STORAGE_KEY);
-    if (!raw) return [];
+    if (raw === null) return { success: true, records: [] };
 
     const parsed = JSON.parse(raw, secureJsonReviver);
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) {
+      return { success: false, error: 'El almacenamiento local no tiene un formato de inspecciones válido.' };
+    }
 
     const validatedRecords: StoredRecord[] = [];
 
@@ -49,11 +48,15 @@ export function readSecureInspections(): StoredRecord[] {
       }
     }
 
-    return validatedRecords;
+    return { success: true, records: validatedRecords };
   } catch {
-    // Si los datos estan corruptos o fueron manipulados externamente, retorna vacio
-    return [];
+    return { success: false, error: 'No fue posible leer los registros locales.' };
   }
+}
+
+export function readSecureInspections(): StoredRecord[] {
+  const result = readInspectionStorage();
+  return result.success ? result.records : [];
 }
 
 /**
@@ -64,7 +67,7 @@ export function writeSecureInspections(records: StoredRecord[]): {
   count: number;
   error?: string;
 } {
-  if (typeof window === 'undefined' || !window.localStorage) {
+  if (typeof window === 'undefined') {
     return { success: false, count: 0, error: 'Almacenamiento no disponible en este entorno.' };
   }
 
@@ -92,10 +95,6 @@ export function writeSecureInspections(records: StoredRecord[]): {
  * Procedimiento de eliminacion local verificable (Derecho de Supresion / Cancelacion LGPDPPSO).
  */
 export function purgeLocalInspections(): boolean {
-  if (typeof window === 'undefined' || !window.localStorage) {
-    return false;
-  }
-
   try {
     window.localStorage.removeItem(INSPECTIONS_STORAGE_KEY);
     return true;
