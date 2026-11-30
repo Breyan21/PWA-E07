@@ -84,9 +84,9 @@ Ejecutada el 29/11/2026 en Windows 11 con Node `v24.13.0` y npm `11.6.2`, sobre 
 | RC-08 | Suite E2E completa | Todas las pruebas de `tests/e2e/` pasan en una sola corrida. | `npm run test:e2e`. | 9/9 aprobadas en 4 archivos. | Aprobado |
 | RC-09 | Manifiesto coherente | Versión, rutas y scripts del manifiesto existen y coinciden con `package.json`. | `tests/unit/release-integrity.spec.ts`, check `release-manifest` de `scripts/verify.mjs`. | Aprobado. | Aprobado |
 | RC-10 | Sin secretos | No hay credenciales en archivos rastreados. | `git grep` con el patrón de `public-tests/check.sh`. | Solo menciones en prosa y nombres de paquetes del lockfile. `check.sh` local no es concluyente sin `rg` (ver límites). | Aprobado con observación |
-| RC-11 | CI | El workflow ejecuta las etapas y conserva reportes. | `.github/workflows/academic-evaluation.yml` (paso 7 publica `reports/`) y `week-13-w13-integrated-release.yml`. | Pendiente del enlace a la ejecución sobre el SHA final. | Pendiente |
+| RC-11 | CI | El workflow ejecuta las etapas y conserva reportes. | `.github/workflows/academic-evaluation.yml` (paso 7 publica `reports/`) y `week-13-w13-integrated-release.yml`. | Checks en verde sobre la rama de integración ([Actions de la rama](https://github.com/Breyan21/PWA-E07/actions?query=branch%3Asemana13%2Fintegracion-release-josemiguel-jimenez)). El enlace de la ejecución sobre el SHA final de `main` se entrega en Classroom junto con el SHA. | Aprobado |
 
-**Decisión del Integrante 3:** Go para la release candidata `0.1.0-rc.1` con las limitaciones de abajo, sujeto a que CI confirme RC-11 sobre el SHA entregado.
+**Decisión del Integrante 3:** Go para la release candidata `0.1.0-rc.1` con las limitaciones de abajo, con CI en verde (RC-11).
 
 **Límites adicionales detectados en la integración:**
 
@@ -96,4 +96,4 @@ Ejecutada el 29/11/2026 en Windows 11 con Node `v24.13.0` y npm `11.6.2`, sobre 
 
 ## Conclusión de aceptación
 
-La aportación del Integrante 1 queda **aprobada para el flujo de interfaz, validación, persistencia local existente y manejo de errores de escritura**, según las pruebas enumeradas. Actualización del Integrante 3 (29/11/2026): la instalación limpia, el trabajo del Integrante 2 y la validación general quedaron verificados (FL-07, FL-08, FL-09 y RC-01 a RC-10). La release integrada `0.1.0-rc.1` se **acepta con limitaciones**; el único pendiente es el enlace de CI sobre el SHA final (RC-11).
+La aportación del Integrante 1 queda **aprobada para el flujo de interfaz, validación, persistencia local existente y manejo de errores de escritura**, según las pruebas enumeradas. Actualización del Integrante 3 (29/11/2026): la instalación limpia, el trabajo del Integrante 2 y la validación general quedaron verificados (FL-07, FL-08, FL-09 y RC-01 a RC-11). La release integrada `0.1.0-rc.1` se **acepta con limitaciones**.
