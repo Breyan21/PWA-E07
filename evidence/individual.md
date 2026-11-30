@@ -335,7 +335,7 @@ El SHA final común se entrega en Classroom tras el último commit. No inserten 
 ## Semana 13 — Integrante 2
 
 - Integrante 2 — Breyan Sebastián Matías Lira.
-- Commit SHA — 
+- Commit SHA — 8d512a01796962cd737ae217c6bf8dfab1f89df0
 - Aportaciones realizadas — Fortalecí la recuperación de inspecciones locales ante fallos de red y almacenamiento. Amplié las pruebas E2E y documenté el simulacro de incidente y el procedimiento de recuperación.
 - Archivos modificados — `src/components/offline-inspection-workflow.tsx`, `src/lib/security/storage-guard.ts`, `tests/e2e/inspection-flow.spec.ts`, `docs/incident-drill.md`, `docs/runbook.md` y esta sección de `evidence/individual.md`.
 - Decisión técnica y justificación — Antes de agregar una inspección o actualizar su estado, la interfaz consulta el almacenamiento. Si la lectura falla, detiene la operación y conserva el borrador. La interfaz confirma los cambios después de guardarlos.
