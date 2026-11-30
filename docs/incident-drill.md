@@ -45,3 +45,21 @@ La ejecución usó `PLAYWRIGHT_HTML_OUTPUT_DIR=playwright-report/w13-resilience`
 ## Cierre de la release
 
 El resultado respaldado para aceptación es la conservación de las inspecciones del mismo origen y la recuperación del estado local sin duplicados. La verificación integrada debe ejecutar estos casos sobre el SHA de entrega y vincular su reporte a la matriz de aceptación. El acceso al formulario cuando se recarga sin red sigue condicionado por la política de caché indicada en el runbook.
+
+## Variante de integración: datos locales ilegibles (Integrante 3)
+
+**Escenario.** La clave `checkup:offline-inspections` contiene JSON truncado, como dejaría una escritura interrumpida o una edición manual. El caso del Integrante 2 cubre el acceso denegado (`getItem` lanza); este cubre un acceso exitoso con contenido corrupto.
+
+**Riesgo que se controla.** Si una lectura ilegible se tratara como lista vacía, el siguiente **Guardar inspección** escribiría `[nuevo]` sobre el contenido original y las inspecciones pendientes se perderían sin aviso.
+
+**Criterio de recuperación.** La UI muestra `No fue posible leer los registros locales`, no confirma el guardado, conserva el borrador y deja el contenido original byte por byte para el diagnóstico ([runbook](runbook.md#datos-locales-ilegibles)).
+
+**Defecto controlado.** En la copia de trabajo se cambió temporalmente el `catch` de `readInspectionStorage()` (`src/lib/security/storage-guard.ts`) para devolver `{ success: true, records: [] }`, se ejecutaron las pruebas y se restauró el archivo con `git checkout`. El defecto no se integró.
+
+| Ejecución (29/11/2026, Node 24.13.0, Chrome local) | Resultado |
+| --- | --- |
+| `npx vitest run tests/unit/release-integrity.spec.ts -t "lectura de almacenamiento"` con el defecto | 1 fallida, 6 aprobadas, código `1`: «reporta fallo, no lista vacía, cuando el JSON está truncado». |
+| `npx playwright test tests/e2e/release-regression.spec.ts --retries 0` con el defecto | 1 fallida, 1 aprobada, código `1`: no apareció el aviso `No fue posible leer los registros locales`. |
+| `npm run verify:all` con el código restaurado | Código `0`: 40 pruebas Vitest y 9 E2E aprobadas. |
+
+[Prueba E2E](../tests/e2e/release-regression.spec.ts) · [Prueba unitaria](../tests/unit/release-integrity.spec.ts)

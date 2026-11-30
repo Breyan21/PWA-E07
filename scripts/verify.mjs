@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 
 const root = resolve(import.meta.dirname, "..");
-const required = ["package.json", "package-lock.json", "README.md", "src/app/layout.tsx", "src/app/page.tsx", "src/app/globals.css", "src/lib/data/inspections.ts", "docs/requirements.md", "docs/decision-record.md", "tests/starter.spec.mjs", "evidence/individual.md"];
+const required = ["package.json", "package-lock.json", "README.md", "src/app/layout.tsx", "src/app/page.tsx", "src/app/globals.css", "src/lib/data/inspections.ts", "docs/requirements.md", "docs/decision-record.md", "tests/starter.spec.mjs", "evidence/individual.md", "docs/release-manifest.json", "docs/acceptance.md", "docs/incident-drill.md", "docs/runbook.md", "tests/e2e/critical-flow.spec.ts", "tests/e2e/release-regression.spec.ts"];
 const missing = required.filter(file => !existsSync(resolve(root, file)));
 const structureOnly = process.argv.includes("--structure");
 if (structureOnly) {
@@ -11,6 +11,16 @@ if (structureOnly) {
   process.exit(missing.length ? 1 : 0);
 }
 const checks = [{ id: "structure", status: missing.length ? "fail" : "pass", missing }];
+// Manifiesto de la release candidata: debe ser JSON válido y coincidir con package.json.
+let manifest = null;
+try {
+  manifest = JSON.parse(readFileSync(resolve(root, "docs/release-manifest.json"), "utf8"));
+  const pkg = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
+  const ok = manifest.packageVersion === pkg.version;
+  checks.push({ id: "release-manifest", status: ok ? "pass" : "fail", candidateVersion: manifest.candidateVersion, releaseStatus: manifest.releaseStatus, error: ok ? null : "packageVersion no coincide con package.json" });
+} catch (error) {
+  checks.push({ id: "release-manifest", status: "fail", error: error.message });
+}
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 for (const [id, args] of [["test", ["run", "test:legacy"]], ["build", ["run", "build"]]]) {
   console.log(`\nVerificando ${id}...`);
@@ -23,7 +33,7 @@ const git = args => {
   const r = spawnSync("git", args, { cwd: root, encoding: "utf8" });
   return r.status === 0 ? r.stdout.trim() : null;
 };
-const documents = ["docs/requirements.md", "docs/decision-record.md", "evidence/individual.md", "README.md"].map(file => ({ file, content: existsSync(resolve(root, file)) ? readFileSync(resolve(root, file), "utf8") : null }));
+const documents = ["docs/requirements.md", "docs/decision-record.md", "docs/acceptance.md", "docs/incident-drill.md", "docs/runbook.md", "evidence/individual.md", "README.md"].map(file => ({ file, content: existsSync(resolve(root, file)) ? readFileSync(resolve(root, file), "utf8") : null }));
 const gitStatus = git(["status", "--porcelain"]);
 const result = {
   schemaVersion: 2,
@@ -31,6 +41,7 @@ const result = {
   commitSha: git(["rev-parse", "HEAD"]),
   workingTreeClean: gitStatus === null ? null : gitStatus === "",
   runtime: { node: process.version },
+  release: manifest ? { candidateVersion: manifest.candidateVersion, releaseStatus: manifest.releaseStatus, baseCommit: manifest.baseCommit } : null,
   status: checks.every(c => c.status === "pass") ? "pass" : "fail",
   checks,
   academicReview: { status: "pending", message: "Sin calificación automática. Revisar requisitos, decisión y evidencia por integrante con la rúbrica; existencia no implica calidad.", documents },

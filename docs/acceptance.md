@@ -34,9 +34,9 @@ La suite usa contexto nuevo de Playwright por prueba, datos sintéticos y select
 | FL-04 | Rechazar entrada inválida | Títulos de espacios y menores al mínimo muestran validación y no producen elementos ni datos guardados. | `tests/e2e/critical-flow.spec.ts`, prueba de entradas inválidas. | Error visible; lista vacía y almacenamiento sin registro. | Aprobado |
 | FL-05 | Recuperar persistencia existente | El registro válido permanece visible tras recargar la misma ruta. | `tests/e2e/critical-flow.spec.ts`, prueba de registro y recarga. | Registro y contador local recuperados tras recarga. | Aprobado |
 | FL-06 | No confirmar una escritura fallida | Si la escritura local falla, se informa el error, no se muestra éxito y no se agrega el elemento a la lista. | `tests/e2e/critical-flow.spec.ts`, prueba de cuota local fallida. | Falla simulada; error visible y sin registro nuevo. | Aprobado |
-| FL-07 | Instalar desde una copia limpia | `npm ci` finaliza sin error en entorno limpio. | No ejecutado en esta aportación. | Sin resultado medido. | Pendiente |
-| FL-08 | Aceptar desconexión, recuperación y sincronización | Pruebas demuestran comportamiento acordado por el integrante responsable. | Corresponde al Integrante 2 y su runbook/ejercicio. | Fuera de este alcance; no se acepta aquí. | Bloqueado |
-| FL-09 | Validación integral de release | Matriz transversal, README, reporte general y CI revisados por el equipo. | Corresponde al Integrante 3. | No ejecutada en esta aportación. | Pendiente |
+| FL-07 | Instalar desde una copia limpia | `npm ci` finaliza sin error en entorno limpio. | `npm ci` ejecutado por el Integrante 3 en la rama de integración. | 412 paquetes desde el lockfile, código 0. | Aprobado |
+| FL-08 | Aceptar desconexión, recuperación y sincronización | Pruebas demuestran comportamiento acordado por el integrante responsable. | `tests/e2e/inspection-flow.spec.ts` (Integrante 2), [simulacro](incident-drill.md) y [runbook](runbook.md). | 2/2 casos aprobados dentro de la suite completa; un registro final, solo cambia `syncStatus`. | Aprobado |
+| FL-09 | Validación integral de release | Matriz transversal, README, reporte general y CI revisados por el equipo. | `npm run verify:all` (equivalente exacto de `make verify`), `reports/verification.json`, [README](../README.md), [manifiesto](release-manifest.json). | Código 0; ver sección «Validación integral de la release». | Aprobado |
 
 ## Resultados realmente obtenidos
 
@@ -68,6 +68,32 @@ La suite usa contexto nuevo de Playwright por prueba, datos sintéticos y select
 - **Integrante 3:** incluir esta prueba en la verificación general, ejecutar regresiones y CI, completar README y reporte general.
 - **Equipo:** revisar la semántica del estado local “sincronizado” antes de presentar la aplicación como conectada a un backend.
 
+## Validación integral de la release (Integrante 3)
+
+Ejecutada el 29/11/2026 en Windows 11 con Node `v24.13.0` y npm `11.6.2`, sobre la rama `semana13/integracion-release-josemiguel-jimenez` (base `631d30a`).
+
+| ID | Requisito | Criterio de aceptación | Evidencia | Resultado | Estado |
+|---|---|---|---|---|---|
+| RC-01 | Compilación de producción | `next build` termina con código 0. | `npm run build` dentro de `verify:all`. | Rutas estáticas y dinámicas generadas, código 0. | Aprobado |
+| RC-02 | Calidad estática | Lint y tipos sin errores. | `npm run lint`, `npm run typecheck`. | Código 0 en ambos. | Aprobado |
+| RC-03 | Reglas de dominio y persistencia | Unitarias e integración pasan con cobertura publicada. | `npm run test:coverage` → `coverage/`. | 5 archivos, 40 pruebas; líneas 47.92 %, ramas 42.97 % sobre `src/lib`. | Aprobado |
+| RC-04 | Datos ilegibles no se sobrescriben | Con JSON truncado, la app avisa, no escribe y conserva el contenido original y el borrador. | `tests/e2e/release-regression.spec.ts`, `tests/unit/release-integrity.spec.ts`. | Aprobado. Con el defecto controlado (lectura fallida tratada como lista vacía) la unitaria y el E2E fallan con código 1. | Aprobado |
+| RC-05 | PII sintética rechazada en la UI | Una CURP inventada en el título muestra error y no se persiste. | `tests/e2e/release-regression.spec.ts`. | Error visible, lista y almacenamiento vacíos. | Aprobado |
+| RC-06 | Permisos de dispositivo denegados | Se completa la captura con fallback. | `tests/e2e/device-fallbacks.spec.ts`. | Aprobado. | Aprobado |
+| RC-07 | Seguridad y regresión histórica | Suites legacy y de seguridad pasan. | `npm run test:legacy`. | starter, rendering, sync, capabilities y 7 bloques de seguridad en PASS. | Aprobado |
+| RC-08 | Suite E2E completa | Todas las pruebas de `tests/e2e/` pasan en una sola corrida. | `npm run test:e2e`. | 9/9 aprobadas en 4 archivos. | Aprobado |
+| RC-09 | Manifiesto coherente | Versión, rutas y scripts del manifiesto existen y coinciden con `package.json`. | `tests/unit/release-integrity.spec.ts`, check `release-manifest` de `scripts/verify.mjs`. | Aprobado. | Aprobado |
+| RC-10 | Sin secretos | No hay credenciales en archivos rastreados. | `git grep` con el patrón de `public-tests/check.sh`. | Solo menciones en prosa y nombres de paquetes del lockfile. `check.sh` local no es concluyente sin `rg` (ver límites). | Aprobado con observación |
+| RC-11 | CI | El workflow ejecuta las etapas y conserva reportes. | `.github/workflows/academic-evaluation.yml` (paso 7 publica `reports/`) y `week-13-w13-integrated-release.yml`. | Pendiente del enlace a la ejecución sobre el SHA final. | Pendiente |
+
+**Decisión del Integrante 3:** Go para la release candidata `0.1.0-rc.1` con las limitaciones de abajo, sujeto a que CI confirme RC-11 sobre el SHA entregado.
+
+**Límites adicionales detectados en la integración:**
+
+- `public-tests/check.sh` imprime `PUBLIC_OK` aunque `rg` no esté instalado: `! rg ...` niega el código 127. Un `PUBLIC_OK` local sin ripgrep no demuestra ausencia de secretos.
+- Al leer, los registros que no superan la validación se descartan uno a uno; la siguiente escritura ya no los incluye. El caso total (JSON ilegible) sí está protegido.
+- `npm audit` reporta 11 vulnerabilidades en dependencias; no se actualizaron para no alterar la release.
+
 ## Conclusión de aceptación
 
-La aportación del Integrante 1 queda **aprobada para el flujo de interfaz, validación, persistencia local existente y manejo de errores de escritura**, según las pruebas enumeradas. La release integrada **permanece pendiente**: no se declara aceptación final mientras falten la instalación limpia, los trabajos de los integrantes 2 y 3 y la validación general del equipo.
+La aportación del Integrante 1 queda **aprobada para el flujo de interfaz, validación, persistencia local existente y manejo de errores de escritura**, según las pruebas enumeradas. Actualización del Integrante 3 (29/11/2026): la instalación limpia, el trabajo del Integrante 2 y la validación general quedaron verificados (FL-07, FL-08, FL-09 y RC-01 a RC-10). La release integrada `0.1.0-rc.1` se **acepta con limitaciones**; el único pendiente es el enlace de CI sobre el SHA final (RC-11).
