@@ -2,58 +2,106 @@
   "application": "CheckUp",
   "candidateVersion": "0.1.0-rc.1",
   "packageVersion": "0.1.0",
-  "releaseStatus": "candidate_pending_team_acceptance",
-  "scope": "Aportación del Integrante 1: flujo crítico de inspecciones, E2E y aceptación.",
+  "releaseStatus": "candidate_accepted_with_limitations",
+  "scope": "Release candidata integrada del equipo E07: flujo crítico (Integrante 1), resiliencia offline y simulacro (Integrante 2), integración, regresiones transversales y verificación global (Integrante 3).",
+  "baseCommit": "631d30afe5244112a1c6a7a4be7926f1eefafa4d",
+  "baseCommitNote": "Commit de main del que parte la integración. El SHA final evaluado se entrega en Classroom y en el PR; no se escribe aquí para evitar una referencia circular.",
+  "data": "Exclusivamente sintéticos. Sin secretos, tokens ni PII.",
   "integratedFunctionality": [
     "Consulta de inspecciones sintéticas en /inspecciones.",
     "Consulta del detalle sintético en /inspecciones/[id].",
     "Registro local mediante el formulario con validación de seguridad existente.",
     "Persistencia de registros aceptados en localStorage y recuperación tras recargar.",
-    "Errores de escritura local mostrados sin confirmar una operación no persistida."
+    "Errores de escritura local mostrados sin confirmar una operación no persistida.",
+    "Guardado sin conexión, recarga servida por el Service Worker y cambio de estado sin duplicados al reconectar.",
+    "Lectura fallida o datos ilegibles detienen la escritura y conservan el contenido original y el borrador.",
+    "Fallback de cámara y geolocalización cuando el permiso se deniega.",
+    "Cabeceras CSP, Permissions-Policy, HSTS y rechazo de PII en el título."
   ],
   "runtimeRequirements": {
     "framework": "Next.js 14.2.35",
-    "nodeValidated": "v22.22.2",
-    "npmValidated": "10.9.7",
-    "browser": "Chromium mediante Playwright; la configuración local usa el canal Chrome y CI usa Chromium administrado por Playwright.",
-    "packageEngineConstraint": "No se declara un rango de Node en package.json."
+    "nodeDeclared": "engines.node en package.json; CI fija node-version 24 en setup-node. No se agregó .nvmrc: el shim de nvm-windows v2 lo trata igual que engines y ya cubre la declaración.",
+    "packageEngineConstraint": "^22.22.2 || ^24.15.0",
+    "engineConstraintSource": "Rango más estricto de las dependencias de prueba (jsdom 30.1.3).",
+    "nodeValidatedCI": "24 (actions/setup-node@v4)",
+    "nodeValidatedLocal": "v24.13.0 con npm 11.6.2 en Windows 11; por debajo del rango declarado, npm solo advierte (sin engine-strict) y todas las suites pasaron.",
+    "browser": "Chromium mediante Playwright; la configuración local usa el canal Chrome y CI usa Chromium administrado por Playwright."
   },
   "commands": {
     "install": {
       "command": "npm ci",
-      "verified": false
+      "verified": true,
+      "result": "412 paquetes instalados desde package-lock.json, código 0."
+    },
+    "verify": {
+      "command": "make verify",
+      "equivalent": "npm run verify:all",
+      "verified": true,
+      "result": "npm run verify:all con código 0: lint, typecheck, build, 40 pruebas Vitest con cobertura, suites legacy y de seguridad, 9 E2E y reports/verification.json con status pass (checks structure, release-manifest, test y build).",
+      "localNote": "En la máquina de validación, make resuelve primero el shim de nvm-windows v2, que exige una versión instalada dentro de engines.node (solo tiene 22.22.0) y se detiene antes de ejecutar npm. Por eso localmente se usó el equivalente exacto; con Node 24.15+ instalado en nvm, make verify ejecuta la misma cadena."
     },
     "development": {
       "command": "npm run dev",
-      "verified": false
+      "verified": false,
+      "note": "No forma parte de la aceptación; el Service Worker solo se observa con la compilación de producción."
     },
     "productionBuild": {
       "command": "npm run build",
       "verified": true,
-      "verificationContext": "Ejecutado explícitamente; Next.js compiló, validó tipos y generó las rutas estáticas/dinámicas con código de salida 0."
+      "result": "Next.js compiló, validó tipos y generó las rutas estáticas y dinámicas con código 0."
+    },
+    "typecheck": {
+      "command": "npm run typecheck",
+      "verified": true,
+      "result": "Código 0."
+    },
+    "lint": {
+      "command": "npm run lint",
+      "verified": true,
+      "result": "Código 0."
+    },
+    "unitIntegrationCoverage": {
+      "command": "npm run test:coverage",
+      "verified": true,
+      "result": "5 archivos, 40 pruebas aprobadas; reporte V8 en coverage/."
+    },
+    "legacyAndSecurity": {
+      "command": "npm run test:legacy",
+      "verified": true,
+      "result": "starter, rendering, sync, capabilities y los 7 bloques de seguridad en PASS."
+    },
+    "e2e": {
+      "command": "npm run test:e2e",
+      "verified": true,
+      "result": "9 pruebas aprobadas en 4 archivos de tests/e2e/."
     },
     "criticalFlowE2E": {
       "command": "npm run test:e2e -- tests/e2e/critical-flow.spec.ts",
       "verified": true,
       "result": "4 pruebas aprobadas en Chromium."
     },
-    "typecheck": {
-      "command": "npm run typecheck",
+    "publicCheck": {
+      "command": "bash public-tests/check.sh",
       "verified": true,
-      "result": "Código de salida 0."
-    },
-    "changedFilesLint": {
-      "command": "npx eslint src/components/offline-inspection-workflow.tsx tests/e2e/critical-flow.spec.ts",
-      "verified": true,
-      "result": "Código de salida 0."
+      "result": "Imprime PUBLIC_OK, pero sin ripgrep instalado el escaneo de secretos no se ejecuta (el '!' niega el código 127). Se sustituyó por git grep sobre archivos rastreados: solo menciones en prosa y nombres de paquetes."
     }
   },
   "references": {
+    "readme": "README.md",
     "acceptance": "docs/acceptance.md",
+    "incidentDrill": "docs/incident-drill.md",
+    "runbook": "docs/runbook.md",
     "threatModel": "docs/threat-model.md",
     "privacyInventory": "docs/privacy-data-inventory.md",
+    "testStrategy": "docs/test-strategy.md",
     "criticalFlowTest": "tests/e2e/critical-flow.spec.ts",
-    "existingOfflineFlowTest": "tests/e2e/inspection-flow.spec.ts"
+    "existingOfflineFlowTest": "tests/e2e/inspection-flow.spec.ts",
+    "deviceFallbackTest": "tests/e2e/device-fallbacks.spec.ts",
+    "releaseRegressionTest": "tests/e2e/release-regression.spec.ts",
+    "releaseIntegrityTest": "tests/unit/release-integrity.spec.ts",
+    "ciWorkflow": ".github/workflows/academic-evaluation.yml",
+    "activityWorkflow": ".github/workflows/week-13-w13-integrated-release.yml",
+    "verifyScript": "scripts/verify.mjs"
   },
   "verifiedResults": [
     {
@@ -77,30 +125,48 @@
       "evidence": "La prueba E2E simula fallo de cuota y confirma que no se informa éxito ni se agrega el registro a la interfaz."
     },
     {
-      "check": "TypeScript y lint de archivos tocados",
+      "check": "Desconexión, recarga y reconexión sin duplicados",
       "status": "passed",
-      "evidence": "npm run typecheck y ESLint dirigido terminaron con código 0."
+      "evidence": "tests/e2e/inspection-flow.spec.ts: un solo registro al final y solo cambia syncStatus."
+    },
+    {
+      "check": "Datos locales ilegibles no se sobrescriben",
+      "status": "passed",
+      "evidence": "tests/e2e/release-regression.spec.ts y tests/unit/release-integrity.spec.ts. Con el defecto controlado (lectura fallida tratada como lista vacía) ambas fallan; restaurado el código, pasan."
+    },
+    {
+      "check": "Rechazo de PII sintética en la UI",
+      "status": "passed",
+      "evidence": "tests/e2e/release-regression.spec.ts: una CURP inventada muestra error y no se persiste."
+    },
+    {
+      "check": "Permisos de dispositivo denegados",
+      "status": "passed",
+      "evidence": "tests/e2e/device-fallbacks.spec.ts."
+    },
+    {
+      "check": "Verificación global",
+      "status": "passed",
+      "evidence": "make verify con código 0 y reports/verification.json con status pass."
     }
   ],
   "limitationsAndRisks": [
     "Los registros capturados permanecen en localStorage y no se envían a un servidor.",
-    "El indicador de estado sincronizado en línea no constituye confirmación de recepción remota.",
-    "El flujo offline, la sincronización y la recuperación no se aceptan mediante esta aportación.",
-    "La instalación limpia con npm ci no fue ejecutada.",
-    "No se ejecutó la matriz E2E completa ni una verificación integral de CI."
+    "El indicador de estado sincronizado no constituye confirmación de recepción remota.",
+    "Al recargar /inspecciones sin red, el Service Worker muestra la página de respaldo porque esa ruta no está precacheada.",
+    "Los registros individuales que no superan la validación se descartan al leer; la siguiente escritura no los conserva.",
+    "npm audit reporta 11 vulnerabilidades en dependencias de desarrollo y transitivas; no se actualizaron para no alterar la release.",
+    "Node local de validación (24.13.0) está por debajo del rango declarado; CI usa la serie 24 vigente."
   ],
   "teamDependencies": {
-    "integrante2": [
-      "Confirmar persistencia, semántica de sincronización, recuperación y comportamiento offline.",
-      "Completar runbook y ejercicio de incidentes."
-    ],
-    "integrante3": [
-      "Integrar la prueba en la verificación general, revisar regresiones transversales y completar la validación final de CI.",
-      "Actualizar README y reporte general de verificación."
-    ]
+    "integrante1": "Flujo crítico y aceptación de interfaz: entregado (8390d52).",
+    "integrante2": "Resiliencia offline, simulacro y runbook: entregado (8d512a0).",
+    "integrante3": "Integración, regresiones transversales, verificación global, README y manifiesto: este cambio."
   },
   "acceptance": {
     "integrante1Contribution": "verified",
-    "integratedTeamRelease": "pending"
+    "integrante2Contribution": "verified",
+    "integrante3Contribution": "verified",
+    "integratedTeamRelease": "accepted_with_limitations"
   }
 }

@@ -47,6 +47,19 @@ jobs:
       - name: 6. Pruebas E2E (npm run test:e2e)
         run: npm run test:e2e
 
+      # Reporte de verificación de la release candidata (estructura, manifiesto,
+      # legacy + seguridad y build) con el SHA evaluado: reports/verification.json
+      - name: 7. Reporte de verificación (npm run verify)
+        run: npm run verify
+
+      - name: Publicar reporte de verificación (reports/)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-report
+          path: reports/
+          if-no-files-found: warn
+
       - name: Publicar cobertura (coverage/)
         if: always()
         uses: actions/upload-artifact@v4

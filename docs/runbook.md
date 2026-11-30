@@ -42,3 +42,37 @@ Para ejecutar la verificación del equipo, usa `make verify` o su equivalente ex
 ## Límites operativos
 
 La acción de sincronizar modifica `syncStatus` en el `localStorage` del navegador. La aplicación carece de un servidor receptor de inspecciones. El borrador se conserva en la pestaña mientras el usuario reintenta la captura. Los registros ya guardados sobreviven a la recarga en ese origen, sujetos a que el navegador conserve el almacenamiento. Eliminar datos del sitio elimina también esas inspecciones.
+
+## Datos locales ilegibles
+
+Señal: al abrir `/inspecciones` aparece `No fue posible leer los registros locales` aunque el navegador permite almacenamiento. La aplicación no escribe sobre el contenido; el borrador permanece en la pestaña.
+
+1. No pulses **Limpiar datos locales** todavía: borraría el contenido que se va a diagnosticar.
+2. En la consola del mismo origen, respalda el texto crudo en un archivo local:
+
+   ```js
+   const raw = localStorage.getItem('checkup:offline-inspections');
+   const a = Object.assign(document.createElement('a'), {
+     href: URL.createObjectURL(new Blob([raw ?? ''], { type: 'text/plain' })),
+     download: 'checkup-respaldo.txt'
+   });
+   a.click();
+   ```
+
+3. Revisa el respaldo. Si las inspecciones son recuperables, corrige el JSON y vuelve a escribirlo con `localStorage.setItem('checkup:offline-inspections', textoCorregido)`; recarga y confirma la lista.
+4. Si no son recuperables y son datos sintéticos descartables, usa **Limpiar datos locales** y documenta el caso.
+
+## Verificación local en Windows con nvm-windows
+
+Si `make verify` termina con `Node.js v^22.22.2 || ^24.15.0 is not installed or cannot be found`, `make` está resolviendo el shim de nvm-windows v2, que exige una versión instalada dentro de `engines.node`. Opciones: `nvm install 24` (instala la versión más reciente de la serie 24) o ejecutar el equivalente exacto `npm run verify:all`.
+
+## Rollback de la release candidata
+
+La release candidata no tiene despliegue remoto: el rollback consiste en volver al commit anterior y reconstruir.
+
+```bash
+git switch --detach 631d30afe5244112a1c6a7a4be7926f1eefafa4d   # base previa a la integración
+npm ci && npm run build && npm run start -- --hostname 127.0.0.1 --port 3000
+```
+
+Después del rollback, actualiza el Service Worker desde **Application → Service Workers → Update** para no servir recursos de la versión retirada. Los datos de `localStorage` no cambian con el rollback.
